@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maris-explorer"
+version = "0.1.0"
+description = "Download and analyse IAEA MARIS marine radioactivity data"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Unai Abascal Ruiz" }]
+license = { text = "MIT" }
+dependencies = ["requests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
