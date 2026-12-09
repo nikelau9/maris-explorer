@@ -56,7 +56,7 @@ def save_measurements(df: pd.DataFrame, path: str | Path) -> Path:
 
     if path.suffix == ".csv":
         df.to_csv(path, index=False)
-    elif path.suffix == ".xlxs":
+    elif path.suffix == ".xlsx":
         df.to_excel(path, index=False)
     else:
         raise ValueError(
