@@ -12,14 +12,14 @@ class MarisQuery:
         # Normalize sample type
         self.sample_type = sample_type.strip().lower()
 
-        # Sample type must be on the list values
+        # Sample type must be one of SAMPLE_TYPES
         if self.sample_type not in self.SAMPLE_TYPES:
             raise ValueError(
                 f"Unknown sample type '{sample_type}'. "
                 f"Choose one of: {self.SAMPLE_TYPES}"
             )
 
-        # Years cannot be from newer to lower
+        # Year range must not be reversed
         if start_year > end_year:
             raise ValueError(
                 f"start_year ({start_year}) must not be greater than "
@@ -30,7 +30,8 @@ class MarisQuery:
         self.start_year = start_year
         self.end_year = end_year
 
-    def __repr__(self) -> str:  # Print the info properly
+    def __repr__(self) -> str:
+        """Return a string that shows how to recreate the query."""
         return (
             f"{type(self).__name__}("
             f"sample_type={self.sample_type!r}, "
