@@ -9,17 +9,17 @@ class MarisQuery:
     def __init__(
         self, sample_type: str, nuclide: str, start_year: int, end_year: int
     ) -> None:
-        # Regla 1: normalizar el tipo de muestra
+        # Normalize sample type
         self.sample_type = sample_type.strip().lower()
 
-        # Regla 2: el tipo tiene que ser uno de los válidos
+        # Sample type must be on the list values
         if self.sample_type not in self.SAMPLE_TYPES:
             raise ValueError(
                 f"Unknown sample type '{sample_type}'. "
                 f"Choose one of: {self.SAMPLE_TYPES}"
             )
 
-        # Regla 3: los años no pueden ir al revés
+        # Years cannot be from newer to lower
         if start_year > end_year:
             raise ValueError(
                 f"start_year ({start_year}) must not be greater than "
@@ -29,3 +29,12 @@ class MarisQuery:
         self.nuclide = nuclide
         self.start_year = start_year
         self.end_year = end_year
+
+    def __repr__(self) -> str:  # Print the info properly
+        return (
+            f"{type(self).__name__}("
+            f"sample_type={self.sample_type!r}, "
+            f"nuclide={self.nuclide!r}, "
+            f"start_year={self.start_year}, "
+            f"end_year={self.end_year})"
+        )
