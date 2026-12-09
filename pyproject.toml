@@ -10,10 +10,11 @@ readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Unai Abascal Ruiz" }]
 license = { text = "MIT" }
-dependencies = ["requests"]
+dependencies = ["pandas" , "requests"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+
