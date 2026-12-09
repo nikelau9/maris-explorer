@@ -1,18 +1,18 @@
 """Query the MARIS web API."""
 
+import pandas as pd
 import requests
 
 from maris_explorer.download import MarisDownloadError
+from maris_explorer.query import MarisQuery
 
 BASE_URL = "https://maris.iaea.org/api"
 
 
-def get_nuclide_id(symbol: str, timeout: int = 60) -> int:
-    """Return the MARIS id of a nuclide symbol, such as 'Cs-137'."""
-    url = f"{BASE_URL}/NuclideLookup/getAll"
-
+def _get_json(url: str, params: dict | None = None, timeout: int = 60):
+    """Send a GET request to the MARIS API and return the decoded JSON."""
     try:
-        response = requests.get(url, timeout=timeout)
+        response = requests.get(url, params=params, timeout=timeout)
     except requests.RequestException as error:
         raise MarisDownloadError(f"Could not connect to {url}") from error
 
@@ -21,9 +21,28 @@ def get_nuclide_id(symbol: str, timeout: int = 60) -> int:
             f"Request failed with status {response.status_code}: {url}"
         )
 
+    return response.json()
+
+
+def get_nuclide_id(symbol: str, timeout: int = 60) -> int:
+    """Return the MARIS id of a nuclide symbol, such as 'Cs-137'."""
+    nuclides = _get_json(f"{BASE_URL}/NuclideLookup/getAll", timeout=timeout)
+
     wanted = symbol.strip().lower()
-    for nuclide in response.json():
+    for nuclide in nuclides:
         if nuclide["nusymbol"].lower() == wanted:
             return nuclide["nuclide_Id"]
 
     raise ValueError(f"Unknown nuclide '{symbol}'")
+
+
+def download_measurements(
+    query: MarisQuery, timeout: int = 120
+) -> pd.DataFrame:
+    """Download the MARIS measurements that match the query."""
+    nuclide_id = get_nuclide_id(query.nuclide, timeout=timeout)
+    params = query.to_params(nuclide_id)
+    data = _get_json(
+        f"{BASE_URL}/Search/getMeasurementData", params=params, timeout=timeout
+    )
+    return pd.DataFrame(data)
