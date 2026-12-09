@@ -2,6 +2,7 @@
 
 import pandas as pd
 import requests
+from pathlib import Path
 
 from maris_explorer.download import MarisDownloadError
 from maris_explorer.query import MarisQuery
@@ -46,3 +47,20 @@ def download_measurements(
         f"{BASE_URL}/Search/getMeasurementData", params=params, timeout=timeout
     )
     return pd.DataFrame(data)
+
+
+def save_measurements(df: pd.DataFrame, path: str | Path) -> Path:
+    """Save the measurements to a CSV or Excel file, chosen by the extension."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    if path.suffix == ".csv":
+        df.to_csv(path, index=False)
+    elif path.suffix == ".xlxs":
+        df.to_excel(path, index=False)
+    else:
+        raise ValueError(
+            f"Unsupported file type '{path.suffix}'. Use .csv or .xlsx"
+        )
+
+    return path
