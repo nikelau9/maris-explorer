@@ -1,8 +1,9 @@
 """Query the MARIS web API."""
 
+from pathlib import Path
+
 import pandas as pd
 import requests
-from pathlib import Path
 
 from maris_explorer.download import MarisDownloadError
 from maris_explorer.query import MarisQuery
@@ -46,7 +47,14 @@ def download_measurements(
     data = _get_json(
         f"{BASE_URL}/Search/getMeasurementData", params=params, timeout=timeout
     )
-    return pd.DataFrame(data)
+    df = pd.DataFrame(data)
+    if df.empty:
+        return df
+
+    # The API has no latitude/longitude filter, so we apply it here
+    in_lat = df["latitude"].between(query.lat_min, query.lat_max)
+    in_lon = df["longitude"].between(query.lon_min, query.lon_max)
+    return df[in_lat & in_lon].reset_index(drop=True)
 
 
 def save_measurements(df: pd.DataFrame, path: str | Path) -> Path:

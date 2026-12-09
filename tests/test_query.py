@@ -29,5 +29,20 @@ def test_repr():
     q = MarisQuery("seawater", "Cs-137", 1980, 2020)
     assert repr(q) == (
         "MarisQuery(sample_type='seawater', nuclide='Cs-137', "
-        "start_year=1980, end_year=2020)"
+        "start_year=1980, end_year=2020, "
+        "lat_min=-90, lat_max=90, lon_min=-180, lon_max=180)"
     )
+
+
+@pytest.mark.parametrize(
+    "box",
+    [
+        {"lat_min": -100},
+        {"lat_min": 50, "lat_max": 40},
+        {"lon_max": 200},
+        {"lon_min": 10, "lon_max": -10},
+    ],
+)
+def test_invalid_coordinates_raise(box):
+    with pytest.raises(ValueError):
+        MarisQuery("seawater", "Cs-137", 1980, 2020, **box)

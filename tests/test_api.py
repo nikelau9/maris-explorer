@@ -14,8 +14,8 @@ FAKE_NUCLIDES = [
 ]
 
 FAKE_MEASUREMENTS = [
-    {"sampleId": 1, "activity": 2.96, "unit": "Bq/m3"},
-    {"sampleId": 2, "activity": 4.07, "unit": "Bq/m3"},
+    {"sampleId": 1, "activity": 2.96, "latitude": 36.0, "longitude": 15.0},
+    {"sampleId": 2, "activity": 4.07, "latitude": -40.0, "longitude": 80.0},
 ]
 
 
@@ -45,6 +45,24 @@ def test_download_measurements(monkeypatch):
 
     assert isinstance(df, pd.DataFrame)
     assert len(df) == 2
+
+
+def test_download_measurements_filters_by_location(monkeypatch):
+    monkeypatch.setattr(api, "_get_json", fake_get_json)
+    query = MarisQuery(
+        "seawater",
+        "Cs-137",
+        1986,
+        1986,
+        lat_min=30,
+        lat_max=46,
+        lon_min=-6,
+        lon_max=36,
+    )
+
+    df = api.download_measurements(query)
+
+    assert list(df["sampleId"]) == [1]
 
 
 @pytest.mark.parametrize("name", ["data.csv", "data.xlsx"])
