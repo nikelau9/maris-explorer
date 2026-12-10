@@ -18,3 +18,5 @@ where = ["src"]
 [project.optional-dependencies]
 dev = ["pytest"]
 
+[project.scripts]
+maris-download = "maris_explorer.cli:main"
